@@ -19,10 +19,12 @@
     TraxaTor v16 Changelog (2026-04-02)
     ====================================
     - Stap 1: Multi-mode architecture (trader/dealer/customer) with URL params
-    - Landing screen with mode selection cards
-    - CSS class-based visibility per mode
-    - Branding per mode (TraxaTor Pro / Kraakman / Klant)
-    - Mode badge in header, mode switch button
+    - Stap 2: Price bar visualization (all modes, adapted per mode)
+    - Stap 3: Margin calculator, marketplace links, good deal indicator (trader)
+    - Stap 4: Upgrade advisor (dealer-only), Kraakman branding, card-based inventory
+    - Stap 5: Simplified customer mode with CTA block and Kraakman locations
+    - Stap 6: Dual-view inventory dashboard (table for trader, cards for dealer)
+    - Stap 7: Valuation analytics logging + admin panel
 -->
 <!DOCTYPE html>
 <html lang="nl">
@@ -1644,6 +1646,343 @@
             background: rgba(156, 163, 175, 0.1);
             color: #6b7280;
         }
+        /* ==================== PRICE BAR (Stap 2) ==================== */
+        .price-bar-container {
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+        .price-bar-title {
+            font-size: 0.8rem;
+            color: var(--text-gray);
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+        .price-bar-track {
+            position: relative;
+            height: 32px;
+            background: linear-gradient(90deg, #1e293b, #334155);
+            border-radius: 16px;
+            margin: 0.5rem 0 0.25rem;
+            overflow: visible;
+        }
+        [data-theme="light"] .price-bar-track {
+            background: linear-gradient(90deg, #e2e8f0, #cbd5e1);
+        }
+        .price-bar-range {
+            position: absolute;
+            top: 4px;
+            height: 24px;
+            background: linear-gradient(90deg, #367C2B, #4CAF50);
+            border-radius: 12px;
+            opacity: 0.7;
+        }
+        .price-bar-marker {
+            position: absolute;
+            top: -6px;
+            width: 3px;
+            height: 44px;
+            border-radius: 2px;
+            z-index: 2;
+        }
+        .price-bar-marker.val-low { background: #367C2B; }
+        .price-bar-marker.val-high { background: #367C2B; }
+        .price-bar-marker.market-avg { background: #FFDE00; }
+        .price-bar-marker.new-price { background: #e94560; }
+        .price-bar-marker.your-bid { background: #3b82f6; }
+        .price-bar-label {
+            position: absolute;
+            top: 42px;
+            font-size: 0.6rem;
+            color: var(--text-gray);
+            white-space: nowrap;
+            transform: translateX(-50%);
+        }
+        .price-bar-label .label-value {
+            display: block;
+            font-weight: 700;
+            color: var(--text-white);
+            font-size: 0.7rem;
+        }
+        .price-bar-legend {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+            font-size: 0.65rem;
+            color: var(--text-gray);
+        }
+        .price-bar-legend span::before {
+            content: '';
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+        .price-bar-legend .leg-val::before { background: #367C2B; }
+        .price-bar-legend .leg-avg::before { background: #FFDE00; }
+        .price-bar-legend .leg-new::before { background: #e94560; }
+        .price-bar-legend .leg-bid::before { background: #3b82f6; }
+
+        /* ==================== MARGIN CALCULATOR (Stap 3 - trader-only) ==================== */
+        .margin-calc {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .margin-calc-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 0.75rem;
+        }
+        .margin-calc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.3rem 0;
+            font-size: 0.85rem;
+        }
+        .margin-calc-row label { color: var(--text-gray); }
+        .margin-calc-row .value { color: var(--text-white); font-weight: 600; }
+        .margin-calc-row .value.positive { color: #22c55e; }
+        .margin-calc-row .value.negative { color: #ef4444; }
+        .margin-calc input[type="number"] {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-white);
+            border-radius: 6px;
+            padding: 0.4rem 0.6rem;
+            width: 140px;
+            font-size: 0.9rem;
+        }
+        .margin-calc-divider {
+            border-top: 1px dashed var(--border);
+            margin: 0.4rem 0;
+        }
+        .margin-calc-note {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* ==================== MARKETPLACE LINKS (Stap 3 - trader-only) ==================== */
+        .marketplace-links {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+        }
+        .marketplace-links-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 0.75rem;
+        }
+        .marketplace-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .marketplace-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            color: var(--text-white);
+            border-radius: 8px;
+            padding: 0.5rem 0.8rem;
+            font-size: 0.8rem;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .marketplace-btn:hover {
+            border-color: #FFDE00;
+            background: rgba(255,222,0,0.1);
+        }
+
+        /* Good deal indicator (trader-only) */
+        .good-deal-badge {
+            display: inline-block;
+            background: #22c55e;
+            color: #fff;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            margin-left: 0.5rem;
+        }
+
+        /* ==================== CTA BLOCK (Stap 5 - customer-only) ==================== */
+        .cta-block {
+            background: linear-gradient(135deg, #367C2B 0%, #2d6623 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            color: #fff;
+            text-align: center;
+        }
+        .cta-block h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+        .cta-block p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+        .cta-locations {
+            text-align: left;
+            max-width: 400px;
+            margin: 0 auto 1rem;
+        }
+        .cta-location {
+            padding: 0.35rem 0;
+            font-size: 0.85rem;
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+        .cta-contact {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        .cta-contact a { color: #FFDE00; text-decoration: none; }
+        .cta-contact a:hover { text-decoration: underline; }
+        .cta-btn {
+            display: inline-block;
+            background: #FFDE00;
+            color: #367C2B;
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+        .cta-btn:hover { background: #fff; }
+
+        /* ==================== INVENTORY CARDS (Stap 6 - dealer/customer view) ==================== */
+        .inventory-cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
+            padding: 1rem 0;
+        }
+        .inv-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+        .inv-card:hover {
+            border-color: var(--jd-green);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .inv-card-img {
+            height: 140px;
+            background: linear-gradient(135deg, #367C2B22, #FFDE0022);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+        .inv-card-body {
+            padding: 0.75rem;
+        }
+        .inv-card-model {
+            font-weight: 700;
+            color: var(--text-white);
+            font-size: 0.95rem;
+        }
+        .inv-card-specs {
+            color: var(--text-gray);
+            font-size: 0.8rem;
+            margin: 0.25rem 0;
+        }
+        .inv-card-price {
+            color: var(--jd-green);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        .inv-card-opp {
+            display: inline-block;
+            background: #22c55e;
+            color: #fff;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 0.1rem 0.4rem;
+            border-radius: 3px;
+            margin-top: 0.25rem;
+        }
+
+        /* Trader inventory table color codes */
+        .stock-green { color: #22c55e; }
+        .stock-orange { color: #f59e0b; }
+        .stock-red { color: #ef4444; font-weight: 700; }
+
+        /* ==================== ANALYTICS PANEL (Stap 7) ==================== */
+        .analytics-panel {
+            max-width: 1000px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        .analytics-panel h2 {
+            color: var(--text-white);
+            margin-bottom: 1rem;
+        }
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .analytics-stat {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+        .analytics-stat .big {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-white);
+        }
+        .analytics-stat .label {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            margin-top: 0.25rem;
+        }
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .analytics-table th, .analytics-table td {
+            padding: 0.5rem 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-white);
+        }
+        .analytics-table th {
+            color: var(--text-gray);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
@@ -1859,7 +2198,21 @@
                     <p class="tip-text"><strong data-i18n="tip">Tip:</strong> <span data-i18n="tipText">A valuation takes about 30 seconds. Add all options for a more accurate estimate.</span></p>
                 </div>
 
-                <div id="upgradeSuggestion" class="upgrade-suggestion"></div>
+                <!-- Prijsbalk (all modes, adapted per mode) -->
+                <div id="priceBarContainer" class="price-bar-container all-modes" style="display:none;"></div>
+
+                <!-- Margin Calculator (trader-only) -->
+                <div id="marginCalc" class="margin-calc trader-only" style="display:none;"></div>
+
+                <!-- Marketplace Links (trader-only) -->
+                <div id="marketplaceLinks" class="marketplace-links trader-only" style="display:none;"></div>
+
+                <!-- Upgrade Advisor (dealer-only) -->
+                <div id="upgradeSuggestion" class="upgrade-suggestion dealer-only"></div>
+
+                <!-- CTA Block (customer-only) -->
+                <div id="ctaBlock" class="cta-block customer-only" style="display:none;"></div>
+
                 <div id="priceTrend"></div>
 
                 <div class="hero-section">
@@ -1904,7 +2257,7 @@
             </div>
         </div>
 
-        <div id="listingsSection" class="listings-card"></div>
+        <div id="listingsSection" class="listings-card trader-only"></div>
 
         <div class="card">
             <div class="card-header">
@@ -2042,6 +2395,9 @@
         </div>
     </div>
 
+    <!-- Analytics Panel (trader: always visible tab, dealer: admin only) -->
+    <div id="analyticsPanel" class="analytics-panel" style="display:none;"></div>
+
     <footer class="footer">
         TraxaTor © 2026 · <a href="https://github.com/hjekel/traxator" target="_blank">GitHub</a> · <span data-i18n="demo">Demo - Prices are indicative</span> · <span style="opacity:0.5" id="versionTag">v16 · 2026-04-02</span>
     </footer>
@@ -2105,14 +2461,30 @@
 
             // Hide elements per mode
             if (MODE === 'customer') {
-                // Customer: hide MarketMatcher, old Voorraad button
+                // Customer: hide MarketMatcher, old Voorraad button, hero, dealer
                 const mmLink = document.querySelector('a[href="marketmatcher.html"]');
                 if (mmLink) mmLink.style.display = 'none';
             }
             if (MODE === 'trader') {
-                // Trader: hide dealer section, upgrade advisor placeholder
+                // Trader: hide dealer section
                 const dealerSection = document.querySelector('.dealer-section');
                 if (dealerSection) dealerSection.style.display = 'none';
+            }
+
+            // Analytics panel: show for trader always, or dealer with ?admin=true
+            const params = new URLSearchParams(window.location.search);
+            const isAdmin = params.get('admin') === 'true';
+            const analyticsPanel = document.getElementById('analyticsPanel');
+
+            if (analyticsPanel && (MODE === 'trader' || (MODE === 'dealer' && isAdmin))) {
+                analyticsPanel.style.display = 'block';
+                showAnalyticsPanel();
+            }
+
+            // Dealer mode: hide priceTrend in customer mode
+            if (MODE === 'customer') {
+                const pt = document.getElementById('priceTrend');
+                if (pt) pt.style.display = 'none';
             }
         }
 
@@ -2804,6 +3176,16 @@
                 showListings(results[0]);
                 showUpgradeSuggestion(m.name, Math.round((low + high) / 2));
                 showPriceTrend(m.name);
+
+                // Multi-mode features
+                showPriceBar(results[0]);
+                showMarginCalc(results[0]);
+                showMarketplaceLinks(m.name);
+                showCTABlock();
+
+                // Analytics logging
+                if (MODE) logValuation(m.name, year, hours, low, high);
+
                 btn.classList.remove('loading');
                 btn.innerHTML = `<span>⚡</span> <span data-i18n="calculate">${t('calculate')}</span>`;
             }, 700);
@@ -2847,6 +3229,8 @@
         function showUpgradeSuggestion(modelName, currentValue) {
             const el = document.getElementById('upgradeSuggestion');
             if (!el) return;
+            // Only show in dealer mode
+            if (MODE !== 'dealer') { el.classList.remove('visible'); el.innerHTML = ''; return; }
             const upgrade = UPGRADE_MATRIX[modelName];
             if (!upgrade) {
                 el.classList.remove('visible');
@@ -2890,24 +3274,49 @@
         function showListings(result) {
             const section = document.getElementById('listingsSection');
             if (!section) return;
-            if (!result || !result.hasMarketData || !result.marketData || !result.marketData.listings || result.marketData.listings.length === 0) {
+
+            // Trader: show full listings. Dealer: show summary only. Customer: hidden via CSS.
+            if (!result || !result.hasMarketData || !result.marketData) {
+                section.classList.remove('visible');
+                section.innerHTML = '';
+                return;
+            }
+
+            if (MODE === 'dealer') {
+                // Dealer: only count + average, no individual listings
+                const md = result.marketData;
+                section.innerHTML = `
+                    <h3>📊 Marktgegevens</h3>
+                    <div style="padding:0.75rem 0;font-size:0.9rem;color:var(--text-white);">
+                        <div>${md.count} vergelijkbare advertenties gevonden</div>
+                        <div style="margin-top:0.25rem;">Gemiddelde marktprijs: <strong>\u20AC ${md.avgPrice ? md.avgPrice.toLocaleString() : '-'}</strong></div>
+                    </div>
+                `;
+                section.classList.add('visible');
+                return;
+            }
+
+            // Trader: full listings with good deal indicator
+            if (!result.marketData.listings || result.marketData.listings.length === 0) {
                 section.classList.remove('visible');
                 section.innerHTML = '';
                 return;
             }
             const listings = result.marketData.listings.slice(0, 5);
+            const avgPrice = result.marketData.avgPrice;
             const model = encodeURIComponent('John Deere ' + result.model);
-            let html = '<h3>\u{1F4CA} Vergelijkbare advertenties</h3>';
+            let html = '<h3>📊 Vergelijkbare advertenties</h3>';
             listings.forEach(l => {
                 const price = l.price ? '\u20AC ' + l.price.toLocaleString() : 'Prijs op aanvraag';
+                const deal = (MODE === 'trader' && isGoodDeal(l, avgPrice)) ? '<span class="good-deal-badge">GOEDE DEAL</span>' : '';
                 const details = (l.year || '?') + (l.hours !== null ? ' \u00B7 ' + l.hours.toLocaleString() + ' uur' : '') + (l.dealer ? ' \u00B7 ' + l.dealer : '') + (l.location ? ', ' + l.location : '');
                 html += '<div class="listing-item">';
-                html += '<span class="listing-price">' + price + '</span>';
+                html += '<span class="listing-price">' + price + deal + '</span>';
                 html += '<span class="listing-details">' + details + '</span>';
                 html += '<span class="listing-source">' + (l.source || '') + '</span>';
                 html += '</div>';
             });
-            html += '<a class="listings-more" href="https://www.mascus.nl/landbouw/tractoren?searchText=' + model + '" target="_blank">\u{1F50D} Zoek meer op Mascus</a>';
+            html += '<a class="listings-more" href="https://www.mascus.nl/landbouw/tractoren?searchText=' + model + '" target="_blank">🔍 Zoek meer op Mascus</a>';
             section.innerHTML = html;
             section.classList.add('visible');
         }
@@ -2920,6 +3329,11 @@
             }
             el.innerHTML = results.map(r => {
                 const urls = getMarketUrls(r.model);
+                const showMarketLinks = MODE !== 'customer';
+                const showTrend = MODE !== 'customer';
+                const marketMeta = showMarketLinks
+                    ? `<div class="result-meta">${r.hasMarketData ? '✓ Gebaseerd op ' + r.marketData.count + ' vergelijkbare advertenties' : '✓ Gebaseerd op recente marktadvertenties'} · <a href="${urls.mascus}" target="_blank" class="market-link">Mascus</a> · <a href="${urls.tractorpool}" target="_blank" class="market-link">TractorPool</a> · <a href="${urls.ritchiebros}" target="_blank" class="market-link">Ritchie Bros</a></div>`
+                    : `<div class="result-meta">Indicatieve waardebepaling op basis van marktdata</div>`;
                 return `
                 <div class="result-card">
                     <div class="result-top">
@@ -2932,22 +3346,22 @@
                         </div>
                         <span class="signal-badge ${r.sig.c}">✓ ${r.sig.t} — ${r.sig.l}</span>
                     </div>
-                    <div class="result-label">${t('valLabel')}${r.conditionData && r.conditionData.hasAdjustment ? ' (Gecorrigeerde waarde)' : ''}</div>
+                    <div class="result-label">${MODE === 'customer' ? 'Indicatieve waarde' : t('valLabel')}${r.conditionData && r.conditionData.hasAdjustment ? ' (Gecorrigeerde waarde)' : ''}</div>
                     <div class="result-price">€ ${r.low.toLocaleString()} – € ${r.high.toLocaleString()}</div>
-                    ${r.trend ? `<span class="price-trend ${r.trend.direction}">${r.trend.direction === 'down' ? '📉' : r.trend.direction === 'up' ? '📈' : '➡️'} ${r.trend.direction === 'down' ? t('trendDown') : r.trend.direction === 'up' ? t('trendUp') : t('trendStable')} ${r.trend.percent} (${r.trend.period})</span>` : ''}
-                    <div class="result-meta">${r.hasMarketData ? '✓ Gebaseerd op ' + r.marketData.count + ' vergelijkbare advertenties' : '✓ Gebaseerd op recente marktadvertenties'} · <a href="${urls.mascus}" target="_blank" class="market-link">Mascus</a> · <a href="${urls.tractorpool}" target="_blank" class="market-link">TractorPool</a> · <a href="${urls.ritchiebros}" target="_blank" class="market-link">Ritchie Bros</a></div>
+                    ${showTrend && r.trend ? `<span class="price-trend ${r.trend.direction}">${r.trend.direction === 'down' ? '📉' : r.trend.direction === 'up' ? '📈' : '➡️'} ${r.trend.direction === 'down' ? t('trendDown') : r.trend.direction === 'up' ? t('trendUp') : t('trendStable')} ${r.trend.percent} (${r.trend.period})</span>` : ''}
+                    ${marketMeta}
                     ${r.opts.length ? `<div class="result-options">${r.opts.map(o => `<span class="option-tag">${optNames[o] || o}</span>`).join('')}</div>` : ''}
                     <div class="result-disclaimer">${t('disclaimer')}</div>
                     <div class="result-footer">
                         <span class="result-time">⏱ ${r.time}</span>
-                        <button class="btn-delete" onclick="generatePDF(${r.id})" title="Download PDF">📄</button>
+                        ${MODE !== 'customer' ? `<button class="btn-delete" onclick="generatePDF(${r.id})" title="Download PDF">📄</button>` : ''}
                         <button class="btn-delete" onclick="del(${r.id})">🗑️</button>
                     </div>
-                    <div class="market-links-row">
+                    ${MODE === 'trader' ? `<div class="market-links-row">
                         <a class="market-link-btn" href="https://www.mascus.nl/landbouw/tractoren/john_deere?q=${encodeURIComponent(r.model)}" target="_blank">🔍 Mascus</a>
                         <a class="market-link-btn" href="https://www.traktorpool.nl/gebruikt/c-John-Deere/model/${encodeURIComponent(r.model)}/" target="_blank">🔍 TractorPool</a>
                         <a class="market-link-btn" href="https://www.agritrader.nl/zoeken?q=john+deere+${encodeURIComponent(r.model)}" target="_blank">🔍 Agritrader</a>
-                    </div>
+                    </div>` : ''}
                 </div>
             `}).join('');
         }
@@ -3211,9 +3625,10 @@
             const items = locationFilter === 'all' ? INVENTORY_DATA : INVENTORY_DATA.filter(i => i.location.toLowerCase() === locationFilter.toLowerCase());
             const getStatus = (days) => days > 90 ? 'alert' : days > 60 ? 'warning' : 'ok';
             const alertCount = items.filter(i => getStatus(i.days) === 'alert').length;
-            const warningCount = items.filter(i => getStatus(i.days) === 'warning').length;
-            const okCount = items.filter(i => getStatus(i.days) === 'ok').length;
             const totalValue = items.reduce((s, i) => s + i.price, 0);
+
+            // Check if we should show as cards (dealer/customer) or table (trader)
+            const useCards = (MODE === 'dealer' || MODE === 'customer');
 
             document.getElementById('dashboardSummary').innerHTML = `
                 <div class="summary-card ok">
@@ -3224,26 +3639,56 @@
                     <div class="summary-count">\u20AC ${totalValue.toLocaleString()}</div>
                     <div class="summary-label">Totale waarde</div>
                 </div>
-                <div class="summary-card alert">
+                ${!useCards ? `<div class="summary-card alert">
                     <div class="summary-count">${alertCount}</div>
-                    <div class="summary-label">\ud83d\udea8 >90 dagen</div>
-                </div>
+                    <div class="summary-label">🚨 >90 dagen</div>
+                </div>` : ''}
             `;
 
-            document.getElementById('inventoryList').innerHTML = items.map(i => {
-                const status = getStatus(i.days);
-                const statusLabel = status === 'alert' ? '\ud83d\udea8 >90d' : status === 'warning' ? '\u26A0\uFE0F 60-90d' : '\u2705 <60d';
-                return `
-                <div class="inventory-item" style="border-left: 3px solid ${status === 'alert' ? '#ef4444' : status === 'warning' ? '#f59e0b' : '#22c55e'};">
-                    <span class="inventory-status ${status}">${statusLabel}</span>
-                    <div class="inventory-details">
-                        <div class="inv-model">John Deere ${i.model}</div>
-                        <div class="inv-meta">${i.year} \u00B7 ${i.hours.toLocaleString()} uur \u00B7 ${i.location} \u00B7 ${i.days} dagen</div>
-                    </div>
-                    <span class="inventory-price">\u20AC ${i.price.toLocaleString()}</span>
-                    <button class="btn-delete-machine" onclick="deleteMachine(${i.id})" title="Verwijderen">🗑️</button>
-                </div>`;
-            }).join('');
+            if (useCards) {
+                // Dealer/Customer: neat cards view (no days_in_stock, no opportunity)
+                document.getElementById('inventoryList').innerHTML = `
+                    <div class="inventory-cards-grid">
+                    ${items.map(i => `
+                        <div class="inv-card">
+                            <div class="inv-card-img">🚜</div>
+                            <div class="inv-card-body">
+                                <div class="inv-card-model">John Deere ${i.model}</div>
+                                <div class="inv-card-specs">${i.year} \u00B7 ${i.hours.toLocaleString()} uur \u00B7 ${i.location}</div>
+                                <div class="inv-card-price">\u20AC ${i.price.toLocaleString()}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                    </div>`;
+            } else {
+                // Trader: detailed table with color-coded days and opportunity indicator
+                document.getElementById('inventoryList').innerHTML = items.map(i => {
+                    const status = getStatus(i.days);
+                    const statusLabel = status === 'alert' ? '🚨 >90d' : status === 'warning' ? '\u26A0\uFE0F 60-90d' : '\u2705 <60d';
+                    const daysClass = i.days > 90 ? 'stock-red' : i.days > 30 ? 'stock-orange' : 'stock-green';
+
+                    // Opportunity: check if price < market average
+                    let oppBadge = '';
+                    if (marketDataJSON && marketDataJSON.models) {
+                        const key = 'John Deere ' + i.model;
+                        const md = marketDataJSON.models[key];
+                        if (md && md.avgPrice && i.price < md.avgPrice * 0.9) {
+                            oppBadge = '<span class="inv-card-opp">OPPORTUNITY</span>';
+                        }
+                    }
+
+                    return `
+                    <div class="inventory-item" style="border-left: 3px solid ${status === 'alert' ? '#ef4444' : status === 'warning' ? '#f59e0b' : '#22c55e'};">
+                        <span class="inventory-status ${status}">${statusLabel}</span>
+                        <div class="inventory-details">
+                            <div class="inv-model">John Deere ${i.model} ${oppBadge}</div>
+                            <div class="inv-meta">${i.year} \u00B7 ${i.hours.toLocaleString()} uur \u00B7 ${i.location} \u00B7 <span class="${daysClass}">${i.days} dagen</span></div>
+                        </div>
+                        <span class="inventory-price">\u20AC ${i.price.toLocaleString()}</span>
+                        <button class="btn-delete-machine" onclick="deleteMachine(${i.id})" title="Verwijderen">🗑️</button>
+                    </div>`;
+                }).join('');
+            }
 
             document.getElementById('dashboardFooter').innerHTML = `
                 <span>Totaal: ${items.length} machines</span>
@@ -3282,6 +3727,287 @@
         function toggleClientMode() {
             // Legacy: redirect to customer mode
             window.location.href = '?mode=customer';
+        }
+
+        // ==================== STAP 2: PRIJSBALK VISUALISATIE ====================
+        function showPriceBar(result) {
+            const container = document.getElementById('priceBarContainer');
+            if (!container) return;
+
+            const low = result.low;
+            const high = result.high;
+            const avg = result.hasMarketData && result.marketData ? result.marketData.avgPrice : Math.round((low + high) / 2);
+
+            // Find nieuwprijs from models data
+            let nieuwprijs = null;
+            for (const series of Object.values(models)) {
+                const found = series.find(m => m.name === result.model);
+                if (found) { nieuwprijs = found.base; break; }
+            }
+
+            // Determine range for the bar
+            const allValues = [low, high, avg];
+            if (nieuwprijs) allValues.push(nieuwprijs);
+            const minVal = Math.min(...allValues) * 0.85;
+            const maxVal = Math.max(...allValues) * 1.1;
+            const range = maxVal - minVal;
+
+            function pct(val) { return ((val - minVal) / range * 100).toFixed(1); }
+            function fmt(val) { return '\u20AC ' + Math.round(val / 1000) + 'k'; }
+
+            let markers = '';
+            let legend = '';
+
+            // Valuatie range bar (green zone)
+            markers += `<div class="price-bar-range" style="left:${pct(low)}%;width:${(pct(high) - pct(low))}%;"></div>`;
+
+            // Valuatie laag marker
+            markers += `<div class="price-bar-marker val-low" style="left:${pct(low)}%;">
+                <div class="price-bar-label"><span class="label-value">${fmt(low)}</span>Val. laag</div></div>`;
+
+            // Valuatie hoog marker
+            markers += `<div class="price-bar-marker val-high" style="left:${pct(high)}%;">
+                <div class="price-bar-label"><span class="label-value">${fmt(high)}</span>Val. hoog</div></div>`;
+
+            legend += '<span class="leg-val">Valuatie range</span>';
+
+            // Marktgemiddelde (trader + dealer)
+            if (MODE !== 'customer' && avg) {
+                markers += `<div class="price-bar-marker market-avg" style="left:${pct(avg)}%;">
+                    <div class="price-bar-label"><span class="label-value">${fmt(avg)}</span>Marktgem.</div></div>`;
+                legend += '<span class="leg-avg">Marktgemiddelde</span>';
+            }
+
+            // Nieuwprijs (all modes)
+            if (nieuwprijs) {
+                markers += `<div class="price-bar-marker new-price" style="left:${pct(nieuwprijs)}%;">
+                    <div class="price-bar-label"><span class="label-value">${fmt(nieuwprijs)}</span>Nieuwprijs</div></div>`;
+                legend += '<span class="leg-new">Nieuwprijs</span>';
+            }
+
+            container.innerHTML = `
+                <div class="price-bar-title">Prijsindicatie op de markt</div>
+                <div class="price-bar-track">${markers}</div>
+                <div class="price-bar-legend">${legend}</div>
+            `;
+            container.style.display = 'block';
+        }
+
+        // ==================== STAP 3: MARGIN CALCULATOR (trader-only) ====================
+        function showMarginCalc(result) {
+            if (MODE !== 'trader') return;
+            const container = document.getElementById('marginCalc');
+            if (!container) return;
+
+            const avg = result.hasMarketData && result.marketData ? result.marketData.avgPrice : Math.round((result.low + result.high) / 2);
+
+            container.innerHTML = `
+                <div class="margin-calc-title">💰 Marge Berekening</div>
+                <div class="margin-calc-row">
+                    <label>Marktwaarde (gem.):</label>
+                    <span class="value">\u20AC ${avg.toLocaleString()}</span>
+                </div>
+                <div class="margin-calc-row">
+                    <label>Jouw inkoopprijs:</label>
+                    <input type="number" id="marginBuyPrice" placeholder="\u20AC 0" oninput="updateMargin(${avg})">
+                </div>
+                <div class="margin-calc-divider"></div>
+                <div class="margin-calc-row">
+                    <label>Geschatte marge:</label>
+                    <span class="value" id="marginGross">-</span>
+                </div>
+                <div class="margin-calc-row">
+                    <label>Bij verkoop voor:</label>
+                    <span class="value" id="marginSellPrice">\u20AC ${avg.toLocaleString()}</span>
+                </div>
+                <div class="margin-calc-divider"></div>
+                <div class="margin-calc-row">
+                    <label>Transport (~):</label>
+                    <input type="number" id="marginTransport" value="500" oninput="updateMargin(${avg})" style="width:100px;">
+                </div>
+                <div class="margin-calc-row">
+                    <label>Opknap (~):</label>
+                    <input type="number" id="marginRepair" value="2000" oninput="updateMargin(${avg})" style="width:100px;">
+                </div>
+                <div class="margin-calc-divider"></div>
+                <div class="margin-calc-row">
+                    <label>Netto marge:</label>
+                    <span class="value" id="marginNet">-</span>
+                </div>
+                <div class="margin-calc-note">Tip: pas inkoopprijs en kosten aan voor een nauwkeurige berekening</div>
+            `;
+            container.style.display = 'block';
+        }
+
+        function updateMargin(avgPrice) {
+            const buy = parseFloat(document.getElementById('marginBuyPrice').value) || 0;
+            const transport = parseFloat(document.getElementById('marginTransport').value) || 0;
+            const repair = parseFloat(document.getElementById('marginRepair').value) || 0;
+
+            const gross = avgPrice - buy;
+            const net = gross - transport - repair;
+            const grossPct = buy > 0 ? ((gross / buy) * 100).toFixed(1) : 0;
+            const netPct = buy > 0 ? ((net / buy) * 100).toFixed(1) : 0;
+
+            const grossEl = document.getElementById('marginGross');
+            const netEl = document.getElementById('marginNet');
+
+            if (buy > 0) {
+                grossEl.innerHTML = `\u20AC ${gross.toLocaleString()} (${grossPct}%)`;
+                grossEl.className = 'value ' + (gross >= 0 ? 'positive' : 'negative');
+                netEl.innerHTML = `\u20AC ${net.toLocaleString()} (${netPct}%)`;
+                netEl.className = 'value ' + (net >= 0 ? 'positive' : 'negative');
+            } else {
+                grossEl.innerHTML = '-';
+                grossEl.className = 'value';
+                netEl.innerHTML = '-';
+                netEl.className = 'value';
+            }
+        }
+
+        // ==================== STAP 3: MARKETPLACE LINKS (trader-only) ====================
+        const MARKETPLACE_URLS = {
+            mascus: (model) => `https://www.mascus.nl/landbouw/tractoren?searchText=${encodeURIComponent('John Deere ' + model)}`,
+            tractorpool: (model) => `https://www.traktorpool.nl/gebruikt/?searchterm=${encodeURIComponent('John Deere ' + model)}`,
+            ritchiebros: (model) => `https://www.rbauction.eu/search?freeText=${encodeURIComponent('John Deere ' + model)}`,
+            machineryline: (model) => `https://www.machineryline.nl/search_text.php?query=${encodeURIComponent('John Deere ' + model)}`,
+            troostwijk: (model) => `https://www.troostwijkauctions.com/search?searchTerm=${encodeURIComponent('John Deere ' + model)}`,
+            agriaffaires: (model) => `https://www.agriaffaires.nl/tweedehands/landbouwtractor/john-deere.html`
+        };
+
+        function showMarketplaceLinks(model) {
+            if (MODE !== 'trader') return;
+            const container = document.getElementById('marketplaceLinks');
+            if (!container) return;
+
+            const links = Object.entries(MARKETPLACE_URLS).map(([name, fn]) => {
+                const labels = {
+                    mascus: 'Mascus', tractorpool: 'TractorPool', ritchiebros: 'Ritchie Bros',
+                    machineryline: 'Machineryline', troostwijk: 'Troostwijk', agriaffaires: 'Agriaffaires'
+                };
+                return `<a href="${fn(model)}" target="_blank" class="marketplace-btn">🔍 ${labels[name]}</a>`;
+            }).join('');
+
+            container.innerHTML = `
+                <div class="marketplace-links-title">🔗 Vergelijk op de markt</div>
+                <div class="marketplace-grid">${links}</div>
+            `;
+            container.style.display = 'block';
+        }
+
+        // ==================== STAP 3: GOOD DEAL INDICATOR (trader-only) ====================
+        function isGoodDeal(listing, avgPrice) {
+            if (!listing.price || !avgPrice) return false;
+            return listing.price < avgPrice * 0.85; // 15% onder marktgemiddelde
+        }
+
+        // ==================== STAP 5: CTA BLOCK (customer-only) ====================
+        function showCTABlock() {
+            if (MODE !== 'customer') return;
+            const container = document.getElementById('ctaBlock');
+            if (!container) return;
+
+            // Try to load Kraakman locations from market data
+            let locationsHtml = '';
+            if (marketDataJSON && marketDataJSON.dealers && marketDataJSON.dealers['Kraakman B.V.']) {
+                const locs = marketDataJSON.dealers['Kraakman B.V.'].locations || [];
+                locationsHtml = locs.map(l =>
+                    `<div class="cta-location">📍 ${l.name}${l.phone ? ': ' + l.phone : ''}</div>`
+                ).join('');
+            }
+            if (!locationsHtml) {
+                // Fallback hardcoded locations
+                locationsHtml = `
+                    <div class="cta-location">📍 Kraakman Steenbergen</div>
+                    <div class="cta-location">📍 Kraakman Maasdam</div>
+                    <div class="cta-location">📍 Kraakman Oldehove</div>
+                `;
+            }
+
+            container.innerHTML = `
+                <h3>📞 Neem contact op</h3>
+                <p>Wilt u een exacte taxatie of inruil bespreken? Neem contact op met uw dichtstbijzijnde Kraakman vestiging.</p>
+                <div class="cta-locations">${locationsHtml}</div>
+                <div class="cta-contact">
+                    <a href="mailto:info@kraakman.nl">📧 info@kraakman.nl</a>
+                    <a href="https://kraakman.com" target="_blank">🌐 www.kraakman.nl</a>
+                </div>
+                <a href="?mode=dealer" class="cta-btn">Bekijk ons tweedehands aanbod →</a>
+            `;
+            container.style.display = 'block';
+        }
+
+        // ==================== STAP 7: SEARCH ANALYTICS ====================
+        function logValuation(model, year, hours, valueLow, valueHigh) {
+            const log = JSON.parse(localStorage.getItem('traxator_analytics') || '[]');
+            log.push({
+                model, year, hours, valueLow, valueHigh,
+                mode: MODE,
+                timestamp: new Date().toISOString()
+            });
+            // Keep max 500 entries
+            if (log.length > 500) log.splice(0, log.length - 500);
+            localStorage.setItem('traxator_analytics', JSON.stringify(log));
+        }
+
+        function showAnalyticsPanel() {
+            const log = JSON.parse(localStorage.getItem('traxator_analytics') || '[]');
+            const panel = document.getElementById('analyticsPanel');
+            if (!panel) return;
+
+            if (log.length === 0) {
+                panel.innerHTML = '<div style="text-align:center;padding:2rem;color:var(--text-gray);">Nog geen data. Voer taxaties uit om analytics te vullen.</div>';
+                return;
+            }
+
+            // Stats
+            const totalCount = log.length;
+            const avgValue = Math.round(log.reduce((s, e) => s + (e.valueLow + e.valueHigh) / 2, 0) / log.length);
+            const uniqueModels = [...new Set(log.map(e => e.model))].length;
+
+            // Most searched models
+            const modelCounts = {};
+            log.forEach(e => { modelCounts[e.model] = (modelCounts[e.model] || 0) + 1; });
+            const topModels = Object.entries(modelCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+
+            // Most searched years
+            const yearCounts = {};
+            log.forEach(e => { yearCounts[e.year] = (yearCounts[e.year] || 0) + 1; });
+            const topYears = Object.entries(yearCounts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+            // Mode breakdown
+            const modeCounts = {};
+            log.forEach(e => { modeCounts[e.mode || 'unknown'] = (modeCounts[e.mode || 'unknown'] || 0) + 1; });
+
+            let tableRows = topModels.map(([model, count]) => {
+                const entries = log.filter(e => e.model === model);
+                const avg = Math.round(entries.reduce((s, e) => s + (e.valueLow + e.valueHigh) / 2, 0) / entries.length);
+                return `<tr><td>John Deere ${model}</td><td>${count}</td><td>\u20AC ${avg.toLocaleString()}</td></tr>`;
+            }).join('');
+
+            panel.innerHTML = `
+                <h2>📊 Search Analytics</h2>
+                <div class="analytics-grid">
+                    <div class="analytics-stat"><div class="big">${totalCount}</div><div class="label">Totaal taxaties</div></div>
+                    <div class="analytics-stat"><div class="big">${uniqueModels}</div><div class="label">Unieke modellen</div></div>
+                    <div class="analytics-stat"><div class="big">\u20AC ${avgValue.toLocaleString()}</div><div class="label">Gem. waarde</div></div>
+                    <div class="analytics-stat"><div class="big">${topYears.length > 0 ? topYears[0][0] : '-'}</div><div class="label">Meest gezocht jaar</div></div>
+                </div>
+                <h3 style="color:var(--text-white);margin-bottom:0.5rem;">Top modellen</h3>
+                <table class="analytics-table">
+                    <thead><tr><th>Model</th><th>Aantal</th><th>Gem. waarde</th></tr></thead>
+                    <tbody>${tableRows}</tbody>
+                </table>
+                <div style="margin-top:1rem;">
+                    <h3 style="color:var(--text-white);margin-bottom:0.5rem;">Per modus</h3>
+                    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+                        ${Object.entries(modeCounts).map(([m, c]) =>
+                            `<span style="color:var(--text-gray);font-size:0.85rem;">${m}: ${c}</span>`
+                        ).join('')}
+                    </div>
+                </div>
+                <button onclick="if(confirm('Analytics data wissen?')){localStorage.removeItem('traxator_analytics');showAnalyticsPanel();}" style="margin-top:1rem;background:none;border:1px solid var(--border);color:var(--text-gray);padding:0.4rem 0.8rem;border-radius:6px;cursor:pointer;font-size:0.8rem;">🗑️ Data wissen</button>
+            `;
         }
     </script>
 </body>
