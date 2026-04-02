@@ -1,4 +1,4 @@
-<!-- 
+<!--
     TraxaTor v15 Changelog (2026-03-25)
     ====================================
     - Task 1: Load real market data from JSON (tractor_market_data.json)
@@ -15,6 +15,14 @@
     - Task 2: Voorraad Dashboard (zichtbaarheid, updated inventory data)
     - Task 3: Prijstrend indicator (inkoop-intelligence, 7 models)
     - Task 4: Version update to v15.1
+
+    TraxaTor v16 Changelog (2026-04-02)
+    ====================================
+    - Stap 1: Multi-mode architecture (trader/dealer/customer) with URL params
+    - Landing screen with mode selection cards
+    - CSS class-based visibility per mode
+    - Branding per mode (TraxaTor Pro / Kraakman / Klant)
+    - Mode badge in header, mode switch button
 -->
 <!DOCTYPE html>
 <html lang="nl">
@@ -1035,36 +1043,138 @@
             font-size: 0.8rem;
         }
 
-        /* Client Mode */
-        .client-mode-btn {
-            background: none;
-            border: 1px solid var(--border);
-            color: var(--text-white);
-            border-radius: 6px;
-            padding: 0.25rem 0.6rem;
-            cursor: pointer;
-            font-size: 0.75rem;
-            transition: all 0.2s;
-        }
-        .client-mode-btn:hover { background: var(--jd-green); color: #fff; border-color: var(--jd-green); }
-        .client-mode-btn.active { background: var(--jd-green); color: #fff; border-color: var(--jd-green); }
+        /* ==================== MULTI-MODE SYSTEM ==================== */
+        /* Mode visibility: elements with X-only class are hidden in other modes */
+        body.mode-trader .dealer-only,
+        body.mode-trader .customer-only { display: none !important; }
 
-        .client-mode .ctrl-btn[id^="lang"] { display: none !important; }
-        .client-mode #themeBtn { display: none !important; }
-        .client-mode .hero-section { display: none !important; }
-        .client-mode .tip-box { display: none !important; }
-        .client-mode .dealer-section { display: none !important; }
-        .client-mode .series-nav { display: none !important; }
-        .client-mode .rotate-hint { display: none !important; }
-        .client-mode .upgrade-suggestion { display: none !important; }
-        body.client-mode { font-size: 1.3em; }
-        .client-branding {
+        body.mode-dealer .trader-only,
+        body.mode-dealer .customer-only { display: none !important; }
+
+        body.mode-customer .trader-only,
+        body.mode-customer .dealer-only { display: none !important; }
+
+        .all-modes { /* always visible */ }
+
+        /* Landing screen (no mode selected) */
+        #modeLanding {
+            display: none;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1f2b 0%, #0f1318 100%);
+            color: #fff;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+        #modeLanding.active { display: flex; }
+        #appMain { display: block; }
+        #appMain.hidden { display: none !important; }
+
+        .landing-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+        }
+        .landing-subtitle {
+            color: #9ca3af;
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+        }
+        .landing-cards {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 900px;
+        }
+        .landing-card {
+            background: #232a38;
+            border: 2px solid #3a4555;
+            border-radius: 16px;
+            padding: 2rem 1.5rem;
+            width: 250px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s;
+            text-decoration: none;
+            color: #fff;
+        }
+        .landing-card:hover {
+            border-color: #FFDE00;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(255, 222, 0, 0.15);
+        }
+        .landing-card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .landing-card-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+        .landing-card-desc {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+        .landing-links {
+            margin-top: 2rem;
+            color: #6b7280;
+            font-size: 0.8rem;
+        }
+        .landing-links a {
+            color: #9ca3af;
+            text-decoration: none;
+        }
+        .landing-links a:hover { color: #FFDE00; }
+
+        /* Mode indicator badge in header */
+        .mode-badge {
+            display: inline-block;
+            font-size: 0.65rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-left: 0.5rem;
+            vertical-align: middle;
+        }
+        body.mode-trader .mode-badge { background: #e94560; color: #fff; }
+        body.mode-dealer .mode-badge { background: #FFDE00; color: #367C2B; }
+        body.mode-customer .mode-badge { background: #367C2B; color: #fff; }
+
+        /* Trader mode: dark professional theme */
+        body.mode-trader .header { background: #1a1a2e; }
+        body.mode-trader .header .header-badge { background: #e94560; color: #fff; }
+
+        /* Customer mode: hide complexity, larger UI */
+        body.mode-customer .series-nav { display: none !important; }
+        body.mode-customer .hero-section { display: none !important; }
+        body.mode-customer .dealer-section { display: none !important; }
+        body.mode-customer .tip-box { display: none !important; }
+        body.mode-customer .rotate-hint { display: none !important; }
+        body.mode-customer .upgrade-suggestion { display: none !important; }
+        body.mode-customer .header-controls .ctrl-btn[id^="lang"] { display: none !important; }
+        body.mode-customer #themeBtn { display: none !important; }
+        body.mode-customer #inventoryBtn { display: none !important; }
+        body.mode-customer .header-stats { display: none !important; }
+        body.mode-customer .results-card { display: none !important; }
+        body.mode-customer .listings-card { display: none !important; }
+        body.mode-customer .card-body { font-size: 1.1em; }
+        body.mode-customer .form-control { font-size: 1.1rem; padding: 0.75rem; }
+        body.mode-customer .submit-btn { font-size: 1.2rem; padding: 1rem; }
+
+        /* Customer mode Kraakman branding */
+        .customer-branding {
             display: none;
             text-align: center;
             padding: 1.5rem 1rem 0.5rem;
         }
-        .client-mode .client-branding { display: block; }
-        .client-branding-logo {
+        body.mode-customer .customer-branding { display: block; }
+        .customer-branding-logo {
             background: #2d5a27;
             color: #f5c518;
             font-weight: 900;
@@ -1074,12 +1184,32 @@
             display: inline-block;
             letter-spacing: 2px;
         }
-        .client-branding-sub {
+        .customer-branding-sub {
             display: block;
             color: var(--text-gray);
-            font-size: 0.8rem;
+            font-size: 0.9rem;
             margin-top: 0.3rem;
         }
+
+        /* Dealer mode: John Deere branding (already default green) */
+        body.mode-dealer .header { background: linear-gradient(135deg, #367C2B, #2d6623); }
+
+        /* Hide old client-mode button in multi-mode system */
+        .client-mode-btn { display: none !important; }
+
+        /* Mode switch button in header */
+        .mode-switch-btn {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text-white);
+            border-radius: 6px;
+            padding: 0.25rem 0.6rem;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+        .mode-switch-btn:hover { background: rgba(255,255,255,0.1); }
 
         /* Upgrade Suggestion */
         .upgrade-suggestion {
@@ -1518,15 +1648,47 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
+    <!-- ==================== MODE LANDING SCREEN ==================== -->
+    <div id="modeLanding">
+        <div class="landing-title">TraxaTor</div>
+        <div class="landing-subtitle">Kies uw omgeving</div>
+        <div class="landing-cards">
+            <a href="?mode=trader" class="landing-card">
+                <div class="landing-card-icon">🔒</div>
+                <div class="landing-card-title">Handelaar</div>
+                <div class="landing-card-desc">Marktintelligentie, margeberekening en vergelijking voor handelaren en inkopers</div>
+            </a>
+            <a href="?mode=dealer" class="landing-card">
+                <div class="landing-card-icon">🏪</div>
+                <div class="landing-card-title">Dealer Showroom</div>
+                <div class="landing-card-desc">Professionele taxatie met Kraakman branding voor aan de balie</div>
+            </a>
+            <a href="?mode=customer" class="landing-card">
+                <div class="landing-card-icon">🌾</div>
+                <div class="landing-card-title">Klant Taxatie</div>
+                <div class="landing-card-desc">Eenvoudige waardebepaling voor boeren en loonwerkers</div>
+            </a>
+        </div>
+        <div class="landing-links">
+            Directe links:
+            <a href="?mode=trader">?mode=trader</a> ·
+            <a href="?mode=dealer">?mode=dealer</a> ·
+            <a href="?mode=customer">?mode=customer</a>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APP (hidden when no mode) ==================== -->
+    <div id="appMain">
     <header class="header">
         <div class="header-left">
             <div class="header-icon">🚜</div>
             <div>
                 <div class="header-title">
-                    TraxaTor
+                    <span id="headerTitle">TraxaTor</span>
                     <span class="header-badge" data-i18n="badge">EXCLUSIVE JOHN DEERE</span>
+                    <span class="mode-badge" id="modeBadge"></span>
                 </div>
-                <div class="header-subtitle" data-i18n="subtitle">Market Data Valuation Tool</div>
+                <div class="header-subtitle" id="headerSubtitle" data-i18n="subtitle">Market Data Valuation Tool</div>
             </div>
         </div>
 
@@ -1539,8 +1701,8 @@
                 <button class="ctrl-btn" onclick="setLang('gr')" id="langGR" title="Grunnegs">Grunnegs</button>
                 <button class="ctrl-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
                 <a href="marketmatcher.html" class="ctrl-btn" style="text-decoration:none;" title="MarketMatcher">🎯 MarketMatcher</a>
-                <button class="ctrl-btn" onclick="openInventoryDashboard()" title="Voorraad Dashboard">📊 Voorraad</button>
-                <button class="client-mode-btn" id="clientModeBtn" onclick="toggleClientMode()" title="Klant-modus">👁️ Klant-modus</button>
+                <button class="ctrl-btn" id="inventoryBtn" onclick="openInventoryDashboard()" title="Voorraad Dashboard">📊 Voorraad</button>
+                <a href="?" class="mode-switch-btn" id="modeSwitchBtn" title="Wissel van modus">🔄 Modus</a>
                 <button class="help-btn" onclick="toggleManual()" title="Manual">📖 <span data-i18n="helpBtn">Manual</span></button>
             </div>
             <div class="header-stats" style="display:flex;gap:0.75rem;">
@@ -1562,7 +1724,7 @@
         </div>
     </header>
 
-    <div class="client-branding"><span class="client-branding-logo">KRAAKMAN</span><span class="client-branding-sub">Landbouw-, Tuin- en Parkmachines</span></div>
+    <div class="customer-branding"><span class="customer-branding-logo">KRAAKMAN</span><span class="customer-branding-sub">Gratis indicatie — Uw John Deere partner</span></div>
 
     <!-- Rotate hint for mobile portrait -->
     <div class="rotate-hint">
@@ -1881,10 +2043,79 @@
     </div>
 
     <footer class="footer">
-        TraxaTor © 2026 · <a href="https://github.com/hjekel/traxator" target="_blank">GitHub</a> · <span data-i18n="demo">Demo - Prices are indicative</span> · <span style="opacity:0.5" id="versionTag">v15.1 · 2026-03-25</span>
+        TraxaTor © 2026 · <a href="https://github.com/hjekel/traxator" target="_blank">GitHub</a> · <span data-i18n="demo">Demo - Prices are indicative</span> · <span style="opacity:0.5" id="versionTag">v16 · 2026-04-02</span>
     </footer>
+    </div><!-- /appMain -->
 
     <script>
+        // ==================== MULTI-MODE SYSTEM ====================
+        function getMode() {
+            const params = new URLSearchParams(window.location.search);
+            const mode = params.get('mode');
+            if (['trader', 'dealer', 'customer'].includes(mode)) return mode;
+            return null; // no mode = show landing
+        }
+
+        const MODE = getMode();
+
+        const BRANDING = {
+            trader: {
+                title: 'TraxaTor Pro',
+                subtitle: 'Marktintelligentie voor handelaren',
+                badge: 'TRADER',
+                headerBg: '#1a1a2e',
+                accent: '#e94560'
+            },
+            dealer: {
+                title: 'TraxaTor',
+                subtitle: 'Kraakman — Uw John Deere partner',
+                badge: 'DEALER',
+                headerBg: '#367C2B',
+                accent: '#FFDE00'
+            },
+            customer: {
+                title: 'Wat is mijn tractor waard?',
+                subtitle: 'Gratis indicatie door Kraakman',
+                badge: 'KLANT',
+                headerBg: '#367C2B',
+                accent: '#FFDE00'
+            }
+        };
+
+        // Apply mode immediately (before DOM ready to prevent flash)
+        if (MODE) {
+            document.body.classList.add('mode-' + MODE);
+            document.getElementById('modeLanding').classList.remove('active');
+            document.getElementById('appMain').classList.remove('hidden');
+        } else {
+            document.getElementById('modeLanding').classList.add('active');
+            document.getElementById('appMain').classList.add('hidden');
+        }
+
+        function applyBranding() {
+            if (!MODE) return;
+            const brand = BRANDING[MODE];
+            const titleEl = document.getElementById('headerTitle');
+            const subtitleEl = document.getElementById('headerSubtitle');
+            const badgeEl = document.getElementById('modeBadge');
+
+            if (titleEl) titleEl.textContent = brand.title;
+            if (subtitleEl) subtitleEl.textContent = brand.subtitle;
+            if (badgeEl) badgeEl.textContent = brand.badge;
+
+            // Hide elements per mode
+            if (MODE === 'customer') {
+                // Customer: hide MarketMatcher, old Voorraad button
+                const mmLink = document.querySelector('a[href="marketmatcher.html"]');
+                if (mmLink) mmLink.style.display = 'none';
+            }
+            if (MODE === 'trader') {
+                // Trader: hide dealer section, upgrade advisor placeholder
+                const dealerSection = document.querySelector('.dealer-section');
+                if (dealerSection) dealerSection.style.display = 'none';
+            }
+        }
+
         // ==================== TRANSLATIONS ====================
         const i18n = {
             en: {
@@ -2354,6 +2585,9 @@
 
         // ==================== INIT ====================
         document.addEventListener('DOMContentLoaded', () => {
+            // Apply multi-mode branding
+            applyBranding();
+
             fillYears();
             fillModels('all');
             setupSeries();
@@ -3044,22 +3278,10 @@
             if (locFilter) locFilter.addEventListener('change', (e) => renderInventory(e.target.value));
         });
 
-        // ==================== CLIENT MODE ====================
+        // ==================== CLIENT MODE (legacy, replaced by multi-mode) ====================
         function toggleClientMode() {
-            const body = document.body;
-            body.classList.toggle('client-mode');
-            const active = body.classList.contains('client-mode');
-            document.getElementById('clientModeBtn').classList.toggle('active', active);
-            localStorage.setItem('traxator-clientmode', active ? 'true' : 'false');
-        }
-
-        // Restore client mode on load
-        if (localStorage.getItem('traxator-clientmode') === 'true') {
-            document.body.classList.add('client-mode');
-            document.addEventListener('DOMContentLoaded', () => {
-                const btn = document.getElementById('clientModeBtn');
-                if (btn) btn.classList.add('active');
-            });
+            // Legacy: redirect to customer mode
+            window.location.href = '?mode=customer';
         }
     </script>
 </body>
