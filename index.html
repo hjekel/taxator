@@ -3237,20 +3237,25 @@
                 el.innerHTML = '';
                 return;
             }
-            const newValue = currentValue + upgrade.extraCost;
+            const investering = currentValue + upgrade.extraCost;
             el.innerHTML = `
                 <div class="upgrade-header">
-                    <span class="upgrade-icon">🚀</span>
-                    <span class="upgrade-title">${t('upgradeTitle')}</span>
+                    <span class="upgrade-icon">⬆️</span>
+                    <span class="upgrade-title">Upgrade mogelijkheid</span>
                 </div>
-                <p style="font-size:0.75rem;color:var(--text-gray);margin-bottom:0.75rem;">${t('upgradeIntro')}</p>
-                <div class="upgrade-target">
-                    <div class="target-model">John Deere ${upgrade.target}</div>
-                    <div class="target-benefits">✨ ${upgrade.benefits}</div>
-                    <div class="target-cost">Meerprijs: € ${upgrade.extraCost.toLocaleString()} &middot; Nieuwwaarde: € ${newValue.toLocaleString()}</div>
+                <p style="font-size:0.85rem;color:var(--text-white);margin-bottom:0.5rem;">
+                    Met <strong>\u20AC ${upgrade.extraCost.toLocaleString()}</strong> extra rijdt u een <strong>John Deere ${upgrade.target}</strong>
+                </p>
+                <p style="font-size:0.8rem;color:var(--text-gray);margin-bottom:0.75rem;">
+                    ${upgrade.benefits}
+                </p>
+                <div class="upgrade-target" style="font-size:0.85rem;">
+                    <div style="display:flex;justify-content:space-between;padding:0.2rem 0;"><span>Inruilwaarde huidige:</span><span>\u20AC ${currentValue.toLocaleString()}</span></div>
+                    <div style="display:flex;justify-content:space-between;padding:0.2rem 0;"><span>Meerprijs upgrade:</span><span>\u20AC ${upgrade.extraCost.toLocaleString()}</span></div>
+                    <div style="border-top:1px solid var(--border);display:flex;justify-content:space-between;padding:0.3rem 0;font-weight:700;"><span>Investering:</span><span>\u20AC ${investering.toLocaleString()}</span></div>
                 </div>
                 <button class="btn-upgrade" onclick="document.getElementById('model').value='';document.getElementById('upgradeSuggestion').classList.remove('visible');">
-                    🔍 Bekijk ${upgrade.target}
+                    Meer info bij uw vestiging
                 </button>
             `;
             el.classList.add('visible');
