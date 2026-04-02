@@ -3510,6 +3510,44 @@
 
         let INVENTORY_DATA = loadInventoryFromStorage() || JSON.parse(JSON.stringify(DEMO_INVENTORY_BACKUP));
 
+        // Try to auto-load kraakman_echte_voorraad.csv if no stored inventory
+        (function autoLoadCSV() {
+            if (loadInventoryFromStorage()) return; // already have stored data
+            fetch('kraakman_echte_voorraad.csv').then(r => {
+                if (!r.ok) return;
+                return r.text();
+            }).then(text => {
+                if (!text) return;
+                const lines = text.trim().split('\n');
+                if (lines.length < 2) return;
+                const header = lines[0].split(',').map(h => h.trim().toLowerCase());
+                const newData = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = lines[i].split(',').map(c => c.trim());
+                    if (cols.length < 4) continue;
+                    const modelIdx = header.indexOf('model');
+                    const yearIdx = header.indexOf('year') !== -1 ? header.indexOf('year') : header.indexOf('bouwjaar');
+                    const hoursIdx = header.indexOf('hours') !== -1 ? header.indexOf('hours') : header.indexOf('draaiuren');
+                    const priceIdx = header.indexOf('price') !== -1 ? header.indexOf('price') : header.indexOf('prijs');
+                    const locIdx = header.indexOf('location') !== -1 ? header.indexOf('location') : header.indexOf('vestiging');
+                    const daysIdx = header.indexOf('days_in_stock') !== -1 ? header.indexOf('days_in_stock') : header.indexOf('dagen');
+                    newData.push({
+                        id: i,
+                        model: cols[modelIdx] || cols[0] || '',
+                        year: parseInt(cols[yearIdx] || cols[1]) || 2020,
+                        hours: parseInt(cols[hoursIdx] || cols[2]) || 0,
+                        price: parseInt(cols[priceIdx] || cols[3]) || 0,
+                        location: cols[locIdx] || cols[4] || '',
+                        days: parseInt(cols[daysIdx] || cols[5]) || 0
+                    });
+                }
+                if (newData.length > 0) {
+                    INVENTORY_DATA = newData;
+                    saveInventory();
+                }
+            }).catch(() => {}); // silent fail if CSV not available
+        })();
+
         function saveInventoryToStorage() {
             try { localStorage.setItem('traxator-inventory', JSON.stringify(INVENTORY_DATA)); } catch(e) { console.warn('Storage save failed:', e); }
         }
