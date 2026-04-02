@@ -3194,7 +3194,12 @@
                 showCTABlock();
 
                 // Analytics logging
-                if (MODE) logValuation(m.name, year, hours, low, high);
+                // Log to analytics and refresh panel
+                if (MODE) {
+                    logValuation(m.name, year, hours, low, high);
+                    const ap = document.getElementById('analyticsPanel');
+                    if (ap && ap.style.display !== 'none') showAnalyticsPanel();
+                }
 
                 btn.classList.remove('loading');
                 btn.innerHTML = `<span>⚡</span> <span data-i18n="calculate">${t('calculate')}</span>`;
