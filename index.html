@@ -3790,6 +3790,8 @@
                 <div class="price-bar-track">${markers}</div>
                 <div class="price-bar-legend">${legend}</div>
             `;
+            container._barMin = minVal;
+            container._barMax = maxVal;
             container.style.display = 'block';
         }
 
@@ -3857,6 +3859,28 @@
                 grossEl.className = 'value ' + (gross >= 0 ? 'positive' : 'negative');
                 netEl.innerHTML = `\u20AC ${net.toLocaleString()} (${netPct}%)`;
                 netEl.className = 'value ' + (net >= 0 ? 'positive' : 'negative');
+
+                // Update "your bid" marker on price bar
+                const existing = document.querySelector('.price-bar-marker.your-bid');
+                if (existing) existing.remove();
+                const existingLabel = document.querySelector('.price-bar-label-bid');
+                if (existingLabel) existingLabel.remove();
+                const track = document.querySelector('.price-bar-track');
+                if (track && buy > 0) {
+                    const allMarkers = track.querySelectorAll('.price-bar-marker');
+                    // Estimate bar range from existing markers
+                    const container = document.getElementById('priceBarContainer');
+                    if (container && container._barMin !== undefined) {
+                        const pct = ((buy - container._barMin) / (container._barMax - container._barMin) * 100).toFixed(1);
+                        if (pct >= 0 && pct <= 100) {
+                            const marker = document.createElement('div');
+                            marker.className = 'price-bar-marker your-bid';
+                            marker.style.left = pct + '%';
+                            marker.innerHTML = `<div class="price-bar-label price-bar-label-bid"><span class="label-value">\u20AC ${Math.round(buy/1000)}k</span>Jouw bod</div>`;
+                            track.appendChild(marker);
+                        }
+                    }
+                }
             } else {
                 grossEl.innerHTML = '-';
                 grossEl.className = 'value';
